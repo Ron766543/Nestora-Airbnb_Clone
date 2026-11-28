@@ -1,0 +1,58 @@
+import axios from 'axios'
+
+const baseURL = (import.meta.env.VITE_API_URL || '') + '/api'
+
+// The access token lives in memory only. The refresh token is an httpOnly cookie set by the server.
+let accessToken = null
+
+export const setAccessToken = (token) => {
+  accessToken = token
+}
+
+const api = axios.create({ baseURL, withCredentials: true })
+
+// Returns a fresh access token, or null when the person is not logged in
+export const refreshAccessToken = async () => {
+  try {
+    const response = await axios.post(`${baseURL}/auth/refresh-token`, null, { withCredentials: true })
+    accessToken = response.data.accessToken
+    return accessToken
+  } catch {
+    return null
+  }
+}
+
+api.interceptors.request.use((config) => {
+  if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`
+  return config
+})
+
+api.interceptors.response.use(
+  // Every call gives back just the data, not the whole axios response
+  (response) => response.data,
+
+  async (error) => {
+    const original = error.config
+    const expired = error.response?.status === 401 && accessToken && !original?._retried
+    const isAuthCall = original?.url?.startsWith('/auth/')
+
+    // Access tokens only last 15 minutes, so renew once and repeat the call
+    if (expired && !isAuthCall) {
+      original._retried = true
+      const token = await refreshAccessToken()
+      if (token) {
+        original.headers.Authorization = `Bearer ${token}`
+        return api(original)
+      }
+    }
+
+    const message = error.response?.data?.message
+      || (error.response?.status === 502 || error.code === 'ERR_NETWORK'
+        ? 'Unable to reach the backend. Make sure it is running on http://localhost:3000.'
+        : 'Something went wrong. Please try again.')
+
+    return Promise.reject(new Error(message))
+  }
+)
+
+export default api

@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-page: pageIn 0.35s ease-out both;
+  --animate-toast: toastIn 0.25s ease-out both;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translate(-50%, 16px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--color-slate-50);
+    color: var(--color-slate-800);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; color: var(--color-slate-900); }
+  :focus-visible { outline: 3px solid var(--color-violet-400); outline-offset: 2px; border-radius: 0.75rem; }
+  ::selection { background: var(--color-violet-200); }
+}
+
+/* Shared building blocks. Colours and layout still come from Tailwind classes in the JSX. */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--color-slate-200);
+    border-radius: 9999px;
+    padding: 0.6rem 1.25rem;
+    font-weight: 600;
+    color: var(--color-slate-800);
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--color-violet-200);
+    color: var(--color-violet-700);
+    box-shadow: 0 10px 15px -3px rgb(196 181 253 / 0.45);
+  }
+  .btn:active:not(:disabled) { transform: none; box-shadow: none; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-primary { background: var(--color-violet-600); border-color: var(--color-violet-600); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--color-violet-500); border-color: var(--color-violet-500); color: #fff; }
+
+  .btn-soft { background: var(--color-violet-50); border-color: var(--color-violet-100); color: var(--color-violet-700); }
+  .btn-soft:hover:not(:disabled) { background: var(--color-violet-100); }
+
+  .btn-green { background: var(--color-emerald-50); border-color: var(--color-emerald-100); color: var(--color-emerald-700); }
+  .btn-green:hover:not(:disabled) { background: var(--color-emerald-100); border-color: var(--color-emerald-200); color: var(--color-emerald-800); box-shadow: 0 10px 15px -3px rgb(167 243 208 / 0.6); }
+
+  .btn-red { background: var(--color-rose-50); border-color: var(--color-rose-100); color: var(--color-rose-700); }
+  .btn-red:hover:not(:disabled) { background: var(--color-rose-100); border-color: var(--color-rose-200); color: var(--color-rose-800); box-shadow: 0 10px 15px -3px rgb(254 205 211 / 0.7); }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--color-slate-200);
+    border-radius: 1.5rem;
+    box-shadow: 0 6px 20px -8px rgb(15 23 42 / 0.12);
+  }
+
+  .input {
+    width: 100%;
+    background: #fff;
+    border: 1px solid var(--color-slate-300);
+    border-radius: 1rem;
+    padding: 0.7rem 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input::placeholder { color: var(--color-slate-400); }
+  .input:focus { outline: none; border-color: var(--color-violet-500); box-shadow: 0 0 0 4px var(--color-violet-100); }
+
+  .chip {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    background: #fff;
+    border: 1px solid var(--color-slate-200);
+    border-radius: 9999px;
+    padding: 0.45rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+  }
+  .chip:hover { border-color: var(--color-violet-300); color: var(--color-violet-700); transform: translateY(-1px); }
+  .chip-on, .chip-on:hover { background: var(--color-violet-600); border-color: var(--color-violet-600); color: #fff; }
+
+  .page { margin: 0 auto; width: 100%; max-width: 80rem; padding: 0 1rem; }
+  @media (min-width: 640px) { .page { padding: 0 1.5rem; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Hide scrollbars on horizontal chip rows */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Progress bars used on the admin overview */
+.bar { appearance: none; width: 100%; height: 0.75rem; border: 0; border-radius: 9999px; background: var(--color-slate-100); overflow: hidden; }
+.bar::-webkit-progress-bar { background: var(--color-slate-100); }
+.bar::-webkit-progress-value { background: var(--bar-color); border-radius: 9999px; }
+.bar::-moz-progress-bar { background: var(--bar-color); border-radius: 9999px; }
+.bar-violet { --bar-color: var(--color-violet-500); }
+.bar-green { --bar-color: var(--color-emerald-400); }
+.bar-amber { --bar-color: var(--color-amber-400); }
+
+/* Map styling (Leaflet makes its own markup, so Tailwind classes cannot reach it) */
+.leaflet-container { font-family: var(--font-sans); background: var(--color-violet-50); z-index: 0; }
+.map-box { overflow: hidden; border: 1px solid var(--color-slate-200); border-radius: 1.5rem; box-shadow: 0 6px 20px -8px rgb(15 23 42 / 0.15); isolation: isolate; }
+.price-pin { transform: translate(-50%, -50%); position: absolute; white-space: nowrap; background: #fff; color: var(--color-slate-800); border: 1px solid var(--color-slate-300); border-radius: 9999px; padding: 3px 11px; font-weight: 700; font-size: 13px; box-shadow: 0 4px 10px rgb(15 23 42 / 0.18); transition: all 0.2s; }
+.price-pin:hover, .price-pin-active { background: var(--color-violet-600); color: #fff; border-color: var(--color-violet-600); z-index: 1000 !important; transform: translate(-50%, -50%) scale(1.12); }
+.map-dot { width: 22px; height: 22px; background: var(--color-violet-600); border: 3px solid #fff; border-radius: 9999px; box-shadow: 0 2px 8px rgb(76 29 149 / 0.5); }
+.leaflet-popup-content-wrapper { border-radius: 1.25rem; box-shadow: 0 10px 25px rgb(15 23 42 / 0.2); padding: 0; overflow: hidden; }
+.leaflet-popup-content { margin: 0 !important; width: 210px !important; }
+.leaflet-bar a { color: var(--color-slate-800) !important; font-weight: 700; }
+
+/* Swiper (carousel) tweaks */
+.swiper-pagination-bullet { background: #fff !important; opacity: 0.8 !important; }
+.swiper-pagination-bullet-active { background: var(--color-violet-500) !important; opacity: 1 !important; }
+.swiper-button-next, .swiper-button-prev { width: 38px !important; height: 38px !important; background: #fff; color: var(--color-violet-700) !important; border-radius: 9999px; box-shadow: 0 4px 12px rgb(15 23 42 / 0.2); }
+.swiper-button-next::after, .swiper-button-prev::after { font-size: 14px !important; font-weight: 800; }
+.thumb-strip .swiper-slide { opacity: 0.55; cursor: pointer; transition: opacity 0.2s; }
+.thumb-strip .swiper-slide-thumb-active { opacity: 1; }
+.thumb-strip .swiper-slide-thumb-active img { outline: 3px solid var(--color-violet-500); outline-offset: -3px; }

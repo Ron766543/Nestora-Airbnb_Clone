@@ -190,6 +190,27 @@ const getHostBookings = async (req, res) => {
     }
 };
 
+const getAllBookings = async (req, res) => {
+    try {
+        const bookings = await bookingModel.find({})
+            .populate("guest", "name email profileImage")
+            .populate("host", "name email profileImage")
+            .populate("property", "title images price location")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            count: bookings.length,
+            bookings
+        });
+    } catch (error) {
+        console.error("Get admin bookings error:", error);
+
+        return res.status(500).json({
+            message: "Something went wrong while fetching bookings."
+        });
+    }
+};
+
 const getBookingById = async (req, res) => {
     try {
         const { id } = req.params;
@@ -382,4 +403,13 @@ const completeBooking = async (req, res) => {
 
 
 
-module.exports = { createBooking, getMyBookings, getHostBookings, getBookingById, cancelBooking, confirmBooking, completeBooking };
+module.exports = {
+    createBooking,
+    getMyBookings,
+    getHostBookings,
+    getAllBookings,
+    getBookingById,
+    cancelBooking,
+    confirmBooking,
+    completeBooking
+};

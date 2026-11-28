@@ -11,6 +11,7 @@ authRouter.post("/register", upload.single("profileImage"), authController.regis
 authRouter.post("/verify-email", authController.verifyEmail);  //2
 
 authRouter.post("/login", authController.loginUser);   //3
+authRouter.post("/admin-login", authController.loginAdmin);
 
 authRouter.get("/get-me", authController.getMe);   //4
 

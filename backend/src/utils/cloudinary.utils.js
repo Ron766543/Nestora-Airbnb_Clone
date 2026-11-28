@@ -9,14 +9,14 @@ const uploadToCloudinary = (fileBuffer) => {
                 resource_type: "image"
             },
 
-            (err, res) => {
+            (err, result) => {
                 if (err) {
                     return reject(err);
                 }
 
-                res({
-                    url: res.secure_url,
-                    publicId: res.public_id
+                resolve({
+                    url: result.secure_url,
+                    publicId: result.public_id
                 });
             }
         );

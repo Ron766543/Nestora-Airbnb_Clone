@@ -13,17 +13,18 @@ const propertyRouter = express.Router();
 
 propertyRouter.post("/create", authMiddleware, checkRole("host"), upload.array("images", 10), createProperty);
 
-propertyRouter.get("/:id", getPropertyById);
+propertyRouter.get("/host/me", authMiddleware, checkRole("host"), getMyProperties);
+
+propertyRouter.get("/admin/:id/location", authMiddleware, checkRole("admin"), getPropertyAdminLocation);
 
 propertyRouter.get("/", getAllProperties);
 
-propertyRouter.get("/host/me", authMiddleware, checkRole("host"), getMyProperties);
+propertyRouter.get("/:id", getPropertyById);
 
 propertyRouter.patch("/:id", authMiddleware, checkRole("host"), upload.array("images", 10), updateProperty);
 
 propertyRouter.delete("/:id", authMiddleware, checkRole("host"), deleteProperty);
 
-propertyRouter.get("/admin/:id/location", authMiddleware, checkRole("admin"), getPropertyAdminLocation);
 
 
 

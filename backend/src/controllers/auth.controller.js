@@ -117,8 +117,7 @@ const registerUser = async (req, res) => {
     }
 }
 
-// login user
-const loginUser = async (req, res) => {
+const loginWithRole = async (req, res, adminOnly) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
@@ -154,6 +153,18 @@ const loginUser = async (req, res) => {
         return res.status(401).json({
             message: "Invalid email or password"
         })
+    }
+
+    if (adminOnly && user.role !== "admin") {
+        return res.status(403).json({
+            message: "This account does not have administrator access."
+        });
+    }
+
+    if (!adminOnly && user.role === "admin") {
+        return res.status(403).json({
+            message: "Administrators must sign in through the admin access page."
+        });
     }
 
     const refreshToken = jwt.sign({
@@ -192,6 +203,9 @@ const loginUser = async (req, res) => {
         accessToken
     })
 }
+
+const loginUser = (req, res) => loginWithRole(req, res, false);
+const loginAdmin = (req, res) => loginWithRole(req, res, true);
 
 // Get-me
 
@@ -607,4 +621,4 @@ const resetPassword = async (req, res) => {
 
 
 
-module.exports = { registerUser, getMe, refreshToken, logoutUser, loginUser, verifyEmail, forgetPassword, verifyResetOtp, resetPassword };
+module.exports = { registerUser, getMe, refreshToken, logoutUser, loginUser, loginAdmin, verifyEmail, forgetPassword, verifyResetOtp, resetPassword };

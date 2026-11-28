@@ -61,7 +61,7 @@ const createProperty = async (req, res) => {
     let uploadedImages = [];
 
     try {
-        const { title, description, propertyType, location, price, maxGuests, bedrooms, bathrooms, amenities, status } = req.body;
+        const { title, description, propertyType, location, price, maxGuests, bedrooms, bathrooms, amenities } = req.body;
 
         const parsedLocation = typeof location === "string" ? JSON.parse(location) : location;
 
@@ -97,7 +97,7 @@ const createProperty = async (req, res) => {
             bathrooms,
             amenities: parsedAmenities,
             images: uploadedImages,
-            status: status || "DRAFT"
+            status: "DRAFT"
         });
 
         return res.status(201).json({
@@ -236,6 +236,60 @@ const getMyProperties = async (req, res) => {
     }
 };
 
+const getAdminProperties = async (req, res) => {
+    try {
+        const properties = await propertyModel.find({})
+            .populate("host", "name profileImage")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({ properties });
+    } catch (error) {
+        console.error("Get admin properties error:", error);
+
+        return res.status(500).json({
+            message: "Something went wrong while fetching listings."
+        });
+    }
+};
+
+const updatePropertyStatus = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { status } = req.body;
+        const allowedStatuses = ["PUBLISHED", "UNAVAILABLE"];
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ message: "Invalid property ID." });
+        }
+
+        if (!allowedStatuses.includes(status)) {
+            return res.status(400).json({
+                message: "Status must be PUBLISHED or UNAVAILABLE."
+            });
+        }
+
+        const property = await propertyModel.findById(id);
+
+        if (!property) {
+            return res.status(404).json({ message: "Property not found." });
+        }
+
+        property.status = status;
+        await property.save();
+
+        return res.status(200).json({
+            message: "Property status updated successfully.",
+            property
+        });
+    } catch (error) {
+        console.error("Update property status error:", error);
+
+        return res.status(500).json({
+            message: "Something went wrong while updating listing status."
+        });
+    }
+};
+
 const updateProperty = async (req, res) => {
     let newUploadedImages = [];
 
@@ -259,6 +313,12 @@ const updateProperty = async (req, res) => {
             });
         }
 
+        if (req.body.status !== undefined && req.body.status !== "DRAFT") {
+            return res.status(403).json({
+                message: "Hosts can resubmit listings for review but cannot publish them."
+            });
+        }
+
         const oldImages = property.images.map(image => ({
             publicId: image.publicId
         }));
@@ -270,8 +330,7 @@ const updateProperty = async (req, res) => {
             "price",
             "maxGuests",
             "bedrooms",
-            "bathrooms",
-            "status"
+            "bathrooms"
         ];
 
         allowedFields.forEach((field) => {
@@ -279,6 +338,10 @@ const updateProperty = async (req, res) => {
                 property[field] = req.body[field];
             }
         });
+
+        if (req.body.status === "DRAFT") {
+            property.status = "DRAFT";
+        }
 
         if (req.body.location !== undefined) {
             property.location = typeof req.body.location === "string"
@@ -435,4 +498,14 @@ const getPropertyAdminLocation = async (req, res) => {
 };
 
 
-module.exports = { createProperty, getPropertyById, getAllProperties, getMyProperties, updateProperty, deleteProperty, getPropertyAdminLocation };
+module.exports = {
+    createProperty,
+    getPropertyById,
+    getAllProperties,
+    getMyProperties,
+    getAdminProperties,
+    updatePropertyStatus,
+    updateProperty,
+    deleteProperty,
+    getPropertyAdminLocation
+};

@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const baseURL = (import.meta.env.VITE_API_URL || '') + '/api'
+const baseURL = (import.meta.env.VITE_API_URL || 'https://nestora-airbnb-clone-backend.onrender.com') + '/api'
 
 // The access token lives in memory only. The refresh token is an httpOnly cookie set by the server.
 let accessToken = null

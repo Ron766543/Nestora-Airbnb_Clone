@@ -1,6 +1,10 @@
 import axios from 'axios'
 
-const baseURL = (import.meta.env.VITE_API_URL || 'https://nestora-airbnb-clone-backend.onrender.com') + '/api'
+const configuredApiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '')
+const apiUrl = configuredApiUrl || (import.meta.env.DEV
+  ? ''
+  : 'https://nestora-airbnb-clone-backend.onrender.com')
+const baseURL = `${apiUrl}/api`
 
 // The access token lives in memory only. The refresh token is an httpOnly cookie set by the server.
 let accessToken = null
@@ -46,8 +50,10 @@ api.interceptors.response.use(
       }
     }
 
-   const message = error.response?.data?.message
-      || (error.response?.status === 502 || error.code === 'ERR_NETWORK'
+    const message = error.response?.data?.message
+      || (error.response?.status === 404
+        ? `API route not found. Check that the backend is running and VITE_API_URL points to the correct server.`
+        : error.response?.status === 502 || error.code === 'ERR_NETWORK'
         ? `Unable to reach the API at ${baseURL}. Check VITE_API_URL and the backend server.`
         : 'Something went wrong. Please try again.')
 

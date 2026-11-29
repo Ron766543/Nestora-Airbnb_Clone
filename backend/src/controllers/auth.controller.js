@@ -19,8 +19,9 @@ const registerUser = async (req, res) => {
         const { name, email, password, phone, role } = req.body;
         const allowedRoles = ["guest", "host"];
         const status = "active";
+        const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
 
-        if (!name || !email || !password || !phone) {
+        if (!name || !normalizedEmail || !password || !phone) {
             return res.status(400).json({
                 message: 'All fields are required'
             });
@@ -44,7 +45,7 @@ const registerUser = async (req, res) => {
             });
         }
 
-        const isUserAlreadyExist = await userModel.findOne({ email });
+        const isUserAlreadyExist = await userModel.findOne({ email: normalizedEmail });
 
         if (isUserAlreadyExist) {
             return res.status(409).json({
@@ -59,7 +60,7 @@ const registerUser = async (req, res) => {
 
         user = await userModel.create({
             name,
-            email,
+            email: normalizedEmail,
             password: hashedPassword,
             role,
             phone,
@@ -71,14 +72,14 @@ const registerUser = async (req, res) => {
         const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
 
         await otpModel.create({
-            email,
+            email: normalizedEmail,
             user: user._id,
             otpHash,
             purpose: 'email-verification',
             expiresAt: new Date(Date.now() + 5 * 60 * 1000)
         })
 
-        await sendEmail(email, "OTP Verification", `Your OTP is: ${otp}`, generateOtpHtml(otp))
+        await sendEmail(normalizedEmail, "OTP Verification", `Your OTP is: ${otp}`, generateOtpHtml(otp))
 
 
 
@@ -101,6 +102,12 @@ const registerUser = async (req, res) => {
     } catch (error) {
         console.error("Register error:", error);
 
+        if (error.code === 11000) {
+            return res.status(409).json({
+                message: "Account already exists with this email. Please login instead."
+            });
+        }
+
         if (user) {
             await otpModel.deleteMany({ user: user._id });
             await userModel.findByIdAndDelete(user._id);
@@ -111,7 +118,7 @@ const registerUser = async (req, res) => {
         }
 
         return res.status(500).json({
-            message: "Something went wrong during registration"
+            message: "Registration could not be completed. Check the backend logs and verify the MongoDB, Cloudinary, and email settings."
         });
 
     }

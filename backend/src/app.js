@@ -9,13 +9,18 @@ const reviewRouter = require("./routes/review.route");
 const cors = require('cors')
 
 const app = express();
+const allowedOrigins = [
+  process.env.FRONTEND_URL?.replace(/\/+$/, ""),
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "https://nestora-airbnb.vercel.app",
+  "https://nestora-airbnb-60ljl7wxl-vasudev2991851-8068s-projects.vercel.app"
+].filter(Boolean);
+
 app.use(express.json());
 app.use(cookieParser());
 app.use(cors({
-  origin: [
-    "https://nestora-airbnb.vercel.app",
-    "https://nestora-airbnb-60ljl7wxl-vasudev2991851-8068s-projects.vercel.app"
-  ],
+  origin: allowedOrigins,
   credentials: true
 }));
 

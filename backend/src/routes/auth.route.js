@@ -5,8 +5,28 @@ const upload = require('../middlewares/cloudinary.middleware');
 
 const authRouter = express.Router();
 
+const handleRegistrationUploadError = (error, _req, res, next) => {
+    if (error.code === "LIMIT_FILE_SIZE") {
+        return res.status(413).json({ message: "Profile image must be 5 MB or smaller." });
+    }
 
-authRouter.post("/register", upload.single("profileImage"), authController.registerUser);  //1
+    if (error.code && error.code.startsWith("LIMIT_")) {
+        return res.status(400).json({ message: "Invalid profile image upload." });
+    }
+
+    if (error.message === "only JPG, PNG and WEBP images are allowed.") {
+        return res.status(400).json({ message: error.message });
+    }
+
+    return next(error);
+};
+
+authRouter.post(
+    "/register",
+    upload.single("profileImage"),
+    authController.registerUser,
+    handleRegistrationUploadError
+);  //1
 
 authRouter.post("/verify-email", authController.verifyEmail);  //2
 

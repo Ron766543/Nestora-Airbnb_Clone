@@ -87,8 +87,11 @@ Only the backend really needs them. They go in `backend/.env`:
 | `CLOUDINARY_CLOUD_NAME` | From your Cloudinary dashboard |
 | `CLOUDINARY_API_KEY` | From your Cloudinary dashboard |
 | `CLOUDINARY_API_SECRET` | From your Cloudinary dashboard |
+| `FRONTEND_URL` | The deployed frontend origin, such as `https://your-app.vercel.app` |
 
-The frontend has one optional value, `VITE_API_URL` (see `frontend/.env.example`). Leave it empty in development and Vite's proxy handles the connection, or set it to `http://localhost:3000` to call the backend directly.
+The frontend has one optional value, `VITE_API_URL` (see `frontend/.env.example`). Leave it empty in development and Vite proxies `/api` requests to the local backend at `http://localhost:3000`. To call the backend directly instead, set it to `http://localhost:3000`. For a deployed frontend, set it to the deployed backend URL. Restart Vite after changing this value.
+
+For this deployment, use the `backend` folder as the Render service root and `npm start` as its start command. Set the required backend environment variables above and set `FRONTEND_URL` to `https://nestora-airbnb.vercel.app`. Render provides the `PORT` automatically. In Vercel, use the `frontend` folder as the project root and set `VITE_API_URL` to `https://nestora-airbnb-clone-backend.onrender.com` (without `/api`). Node.js 22.12 or newer is required for the backend.
 
 Never commit `.env`. It's already in the backend's `.gitignore`, just make sure it doesn't end up inside a zip or a screenshot you share. If it ever does, make new keys.
 
@@ -182,7 +185,13 @@ Each photo must be JPG, PNG or WEBP and 5 MB or less, and a listing takes at mos
 The backend probably isn't running, or isn't on port 3000. Open http://localhost:3000/api/properties in the browser. You should see JSON.
 
 **The browser shows a CORS error.**
-The backend only allows `http://localhost:5173`. If Vite started on another port (because 5173 was busy), either free 5173 or change the origin in `backend/src/app.js`.
+The backend allows `http://localhost:5173` and the listed production frontend origins. If Vite started on another port (because 5173 was busy), either free 5173 or add that origin in `backend/src/app.js`.
+
+**Registration returns 404.**
+Make sure the backend is running on port 3000. In local development, leave `VITE_API_URL` empty so Vite uses the local backend proxy. If you set a URL, confirm it is the correct backend address and restart Vite.
+
+**Registration returns 500.**
+Check the backend terminal for the underlying error. Registration needs a working MongoDB connection, Cloudinary credentials for the profile photo, and Gmail OAuth2 credentials to send the verification code. The registration error message also lists these dependencies.
 
 **I got logged out and the page keeps bouncing me to login.**
 The refresh cookie expired (7 days) or the session was revoked. Log in again.

@@ -9,18 +9,15 @@ const reviewRouter = require("./routes/review.route");
 const cors = require('cors')
 
 const app = express();
-const allowedOrigins = [
-  process.env.FRONTEND_URL?.replace(/\/+$/, ""),
-  "http://localhost:5173",
-"https://nestora-airbnb-clone-j6fj.vercel.app/"
-].filter(Boolean);
 
 app.use(express.json());
 app.use(cookieParser());
-app.use(cors({
-  origin: allowedOrigins,
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: "https://nestora-airbnb-clone-j6fj.vercel.app",
+    credentials: true
+  })
+);
 
 
 app.use('/api/auth', authRouter);

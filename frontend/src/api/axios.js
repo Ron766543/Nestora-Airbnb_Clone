@@ -3,7 +3,7 @@ import axios from 'axios'
 const configuredApiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '')
 const apiUrl = configuredApiUrl || (import.meta.env.DEV
   ? ''
-  : 'https://nestora-airbnb-clone-backend.onrender.com')
+  : 'https://nestora-airbnb-clone.vercel.app/')
 const baseURL = `${apiUrl}/api`
 
 // The access token lives in memory only. The refresh token is an httpOnly cookie set by the server.

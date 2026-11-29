@@ -46,9 +46,9 @@ api.interceptors.response.use(
       }
     }
 
-    const message = error.response?.data?.message
+   const message = error.response?.data?.message
       || (error.response?.status === 502 || error.code === 'ERR_NETWORK'
-        ? 'Unable to reach the backend. Make sure it is running on http://localhost:3000.'
+        ? `Unable to reach the API at ${baseURL}. Check VITE_API_URL and the backend server.`
         : 'Something went wrong. Please try again.')
 
     return Promise.reject(new Error(message))

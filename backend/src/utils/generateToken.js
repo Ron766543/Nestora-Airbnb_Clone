@@ -1,9 +1,9 @@
-export const generateOtp = () => {
+const generateOtp = () => {
     const otp = Math.floor(100000 + Math.random() * 900000);
     return otp.toString();
 }
 
-export const generateOtpHtml = (otp) => {
+const generateOtpHtml = (otp) => {
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -40,3 +40,5 @@ export const generateOtpHtml = (otp) => {
 </body>
 </html>`;
 }
+
+module.exports = { generateOtp, generateOtpHtml };

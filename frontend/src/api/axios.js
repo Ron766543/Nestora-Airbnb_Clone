@@ -3,10 +3,9 @@ import axios from 'axios'
 const configuredApiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '')
 const apiUrl = configuredApiUrl || (import.meta.env.DEV
   ? ''
-  : 'https://nestora-airbnb-clone.vercel.app/')
+  : 'https://airbnb-backend-jet.vercel.app')
 const baseURL = `${apiUrl}/api`
 
-// The access token lives in memory only. The refresh token is an httpOnly cookie set by the server.
 let accessToken = null
 
 export const setAccessToken = (token) => {
@@ -15,7 +14,6 @@ export const setAccessToken = (token) => {
 
 const api = axios.create({ baseURL, withCredentials: true })
 
-// Returns a fresh access token, or null when the person is not logged in
 export const refreshAccessToken = async () => {
   try {
     const response = await axios.post(`${baseURL}/auth/refresh-token`, null, { withCredentials: true })
@@ -32,7 +30,7 @@ api.interceptors.request.use((config) => {
 })
 
 api.interceptors.response.use(
-  // Every call gives back just the data, not the whole axios response
+
   (response) => response.data,
 
   async (error) => {
@@ -40,7 +38,6 @@ api.interceptors.response.use(
     const expired = error.response?.status === 401 && accessToken && !original?._retried
     const isAuthCall = original?.url?.startsWith('/auth/')
 
-    // Access tokens only last 15 minutes, so renew once and repeat the call
     if (expired && !isAuthCall) {
       original._retried = true
       const token = await refreshAccessToken()

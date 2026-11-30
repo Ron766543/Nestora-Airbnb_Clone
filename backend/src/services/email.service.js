@@ -1,6 +1,6 @@
-import nodemailer from "nodemailer";
-import { google } from "googleapis";
-import config from "../config/config.js";
+const nodemailer = require("nodemailer");
+const { google } = require("googleapis");
+const config = require("../config/config");
 
 const OAuth2 = google.auth.OAuth2;
 
@@ -30,7 +30,7 @@ async function createTransporter() {
   });
 }
 
-export const sendEmail = async (to, subject, text, html) => {
+const sendEmail = async (to, subject, text, html) => {
   const transporter = await createTransporter();
 
   const info = await transporter.sendMail({
@@ -43,3 +43,5 @@ export const sendEmail = async (to, subject, text, html) => {
 
   return info;
 };
+
+module.exports = { sendEmail };

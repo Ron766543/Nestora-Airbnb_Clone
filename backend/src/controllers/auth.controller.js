@@ -9,6 +9,7 @@ const { sendEmail } = require('../services/email.service')
 const { generateOtp, generateOtpHtml } = require('../utils/generateToken')
 const { uploadToCloudinary, deleteFromCloudinary } = require('../utils/cloudinary.utils');
 
+const isProd = process.env.NODE_ENV === 'production' || !!process.env.VERCEL;
 
 // register user
 const registerUser = async (req, res) => {
@@ -195,8 +196,8 @@ const loginWithRole = async (req, res, adminOnly) => {
 
     res.cookie("refreshToken", refreshToken, {
         httpOnly: true,
-        secure: false,
-        sameSite: "lax",
+        secure: isProd,
+        sameSite: isProd ? "none" : "lax",
         maxAge: 7 * 24 * 60 * 60 * 1000
     })
     res.status(200).json({
@@ -333,8 +334,8 @@ const refreshToken = async (req, res) => {
 
     res.cookie("refreshToken", newRefreshToken, {
         httpOnly: true,
-        secure: false,
-        sameSite: "lax",
+        secure: isProd,
+        sameSite: isProd ? "none" : "lax",
         maxAge: 7 * 24 * 60 * 60 * 1000
     })
 
@@ -372,8 +373,8 @@ const logoutUser = async (req, res) => {
 
     res.clearCookie("refreshToken", {
         httpOnly: true,
-        secure: false,
-        sameSite: "lax",
+       secure: isProd,
+        sameSite: isProd ? "none" : "lax",
     });
     res.status(200).json({
         message: "User logged out successfully"
